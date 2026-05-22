@@ -1,0 +1,13 @@
+{
+  "name": "autoloc",
+  "version": "1.0.0",
+  "description": "Site de location de voitures – Projet INFRA Ynov B1",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

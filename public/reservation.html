@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réservation – AutoLoc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="/" class="logo">AUTO<span>LOC</span></a>
+  <ul class="nav-links">
+    <li><a href="/">Accueil</a></li>
+    <li><a href="/voitures">Nos voitures</a></li>
+    <li><a href="/reservation" class="active">Réserver</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+  <a href="/reservation" class="btn-nav">Réserver maintenant</a>
+</nav>
+
+<section class="page-header">
+  <div class="container">
+    <h1>Réservation</h1>
+    <p>Remplissez le formulaire ci-dessous pour réserver votre véhicule</p>
+  </div>
+</section>
+
+<section class="reservation-section">
+  <div class="container">
+    <div class="reservation-layout">
+      <div class="reservation-form-wrap">
+        <h2>Vos informations</h2>
+        <form id="resa-form" class="resa-form">
+          <div class="form-group">
+            <label>Nom complet *</label>
+            <input type="text" name="nom" id="nom" placeholder="Jean Dupont" required>
+          </div>
+          <div class="form-group">
+            <label>Adresse email *</label>
+            <input type="email" name="email" id="email" placeholder="jean@exemple.fr" required>
+          </div>
+          <div class="form-group">
+            <label>Véhicule souhaité *</label>
+            <select name="voiture" id="voiture" required>
+              <option value="">-- Choisissez un véhicule --</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date de début *</label>
+              <input type="date" name="dateDebut" id="dateDebut" required>
+            </div>
+            <div class="form-group">
+              <label>Date de fin *</label>
+              <input type="date" name="dateFin" id="dateFin" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Message (optionnel)</label>
+            <textarea name="message" placeholder="Précisions, demandes spéciales..." rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn-primary btn-full">Confirmer la réservation</button>
+        </form>
+        <div id="resa-success" class="resa-success" style="display:none"></div>
+      </div>
+      <div class="reservation-info">
+        <div class="info-card">
+          <h3>Comment ça marche ?</h3>
+          <ol>
+            <li>Remplissez le formulaire</li>
+            <li>Recevez une confirmation par email</li>
+            <li>Présentez-vous à l'agence le jour J</li>
+            <li>Profitez de votre location !</li>
+          </ol>
+        </div>
+        <div class="info-card">
+          <h3>Inclus dans le tarif</h3>
+          <ul>
+            <li>Assurance tous risques</li>
+            <li>Kilométrage illimité</li>
+            <li>Assistance 24h/24</li>
+            <li>Deuxième conducteur offert</li>
+          </ul>
+        </div>
+        <div class="info-card highlight">
+          <h3>Besoin d'aide ?</h3>
+          <p>Notre équipe est disponible du lundi au samedi de 8h à 20h.</p>
+          <p><strong>01 23 45 67 89</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <p>© 2025 AutoLoc – Projet INFRA Ynov Bachelor 1 | Hébergé sur VLAN 50 – 192.168.50.10</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const preselect = params.get('voiture');
+
+fetch('/api/voitures')
+  .then(r => r.json())
+  .then(voitures => {
+    const sel = document.getElementById('voiture');
+    voitures.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.nom;
+      opt.textContent = `${v.nom} — ${v.prix}€/jour`;
+      if (preselect && v.nom === decodeURIComponent(preselect)) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  });
+
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('dateDebut').min = today;
+document.getElementById('dateFin').min = today;
+document.getElementById('dateDebut').addEventListener('change', e => {
+  document.getElementById('dateFin').min = e.target.value;
+});
+
+document.getElementById('resa-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const data = {
+    nom: document.getElementById('nom').value,
+    email: document.getElementById('email').value,
+    voiture: document.getElementById('voiture').value,
+    dateDebut: document.getElementById('dateDebut').value,
+    dateFin: document.getElementById('dateFin').value,
+  };
+  const res = await fetch('/api/reservation', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  const result = await res.json();
+  if (result.success) {
+    document.getElementById('resa-form').style.display = 'none';
+    const success = document.getElementById('resa-success');
+    success.style.display = 'block';
+    success.innerHTML = `
+      <div class="success-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <h2>${result.message}</h2>
+      <p>Référence : <strong>${result.reference}</strong></p>
+      <p>Un email de confirmation vous sera envoyé à <strong>${data.email}</strong>.</p>
+      <a href="/" class="btn-primary" style="margin-top:1.5rem;display:inline-block">Retour à l'accueil</a>
+    `;
+  }
+});
+</script>
+</body>
+</html>

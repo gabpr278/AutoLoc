@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Détails du véhicule – AutoLoc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="/" class="logo">AUTO<span>LOC</span></a>
+  <ul class="nav-links">
+    <li><a href="/">Accueil</a></li>
+    <li><a href="/voitures" class="active">Nos voitures</a></li>
+    <li><a href="/reservation">Réserver</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+  <a href="/reservation" class="btn-nav">Réserver maintenant</a>
+</nav>
+
+<div id="loading" style="text-align:center; padding: 4rem;">Chargement des informations...</div>
+<div id="error" style="text-align:center; padding: 4rem; color: var(--accent); display:none;">Véhicule introuvable.</div>
+
+<div id="details-content" style="display:none;">
+  <section class="page-header" style="padding-bottom: 2rem;">
+    <div class="container">
+      <a href="/voitures" style="color:var(--gray-700);font-size:0.9rem;margin-bottom:1rem;display:inline-block;">← Retour à la flotte</a>
+      <h1 id="car-name">Nom de la voiture</h1>
+      <p id="car-cat">Catégorie</p>
+    </div>
+  </section>
+
+  <section class="details-section" style="padding: 3rem 0;">
+    <div class="container">
+      <div class="details-layout" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: start;">
+        
+        <div class="details-image-side">
+          <div class="car-photo-large" style="background: var(--gray-100); border-radius: 24px; overflow: hidden; padding: 2rem; border: 1px solid var(--gray-200);">
+            <img id="car-img" src="" alt="Voiture" style="width: 100%; height: auto; object-fit: contain;">
+          </div>
+          
+          <div style="margin-top: 2rem;">
+            <h3 style="font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 1rem;">Description</h3>
+            <p id="car-desc" style="color: var(--gray-700); line-height: 1.7;"></p>
+          </div>
+        </div>
+
+        <div class="details-info-side">
+          <div class="info-card" style="margin-bottom: 2rem; background: var(--white); border: 1px solid var(--gray-200);">
+            <h3 style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 1.5rem;">Caractéristiques</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div><span style="color:var(--gray-400); font-size:0.85rem;">Places</span><div id="car-places" style="font-weight:500;"></div></div>
+              <div><span style="color:var(--gray-400); font-size:0.85rem;">Boîte</span><div id="car-boite" style="font-weight:500;"></div></div>
+              <div><span style="color:var(--gray-400); font-size:0.85rem;">Carburant</span><div id="car-carb" style="font-weight:500;"></div></div>
+              <div><span style="color:var(--gray-400); font-size:0.85rem;">Puissance</span><div id="car-puiss" style="font-weight:500;"></div></div>
+              <div><span style="color:var(--gray-400); font-size:0.85rem;">Kilométrage</span><div id="car-km" style="font-weight:500;"></div></div>
+            </div>
+          </div>
+
+          <div class="info-card" style="margin-bottom: 2rem; background: var(--gray-100);">
+            <h3 style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 1rem;">Équipements inclus</h3>
+            <ul id="car-equipements" style="list-style: none; padding: 0;">
+              <!-- Injectés via JS -->
+            </ul>
+          </div>
+
+          <div class="info-card highlight" style="text-align: center;">
+            <div style="font-size: 0.9rem; color: rgba(255,255,255,0.7); margin-bottom: 0.5rem;">Tarif à partir de</div>
+            <div style="font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 1.5rem;" id="car-price">--€<span style="font-size: 1rem; font-weight:400; color: rgba(255,255,255,0.7);">/jour</span></div>
+            <a href="/reservation" id="btn-reserve" class="btn-primary btn-full" style="background: var(--white); color: var(--black);">Réserver ce véhicule</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <p>© 2025 AutoLoc – Projet INFRA Ynov Bachelor 1 | Hébergé sur VLAN 50 – 192.168.50.10</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const pathParts = window.location.pathname.split('/');
+  const id = pathParts[pathParts.length - 1];
+
+  fetch(`/api/voitures/${id}`)
+    .then(r => {
+      if (!r.ok) throw new Error('Introuvable');
+      return r.json();
+    })
+    .then(v => {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('details-content').style.display = 'block';
+
+      document.title = `${v.nom} – AutoLoc`;
+      document.getElementById('car-name').textContent = v.nom;
+      document.getElementById('car-cat').textContent = v.categorie;
+      document.getElementById('car-img').src = `/${v.image}.png`;
+      document.getElementById('car-img').alt = v.nom;
+      document.getElementById('car-desc').textContent = v.description;
+      
+      document.getElementById('car-places').textContent = `${v.places} places`;
+      document.getElementById('car-boite').textContent = v.boite;
+      document.getElementById('car-carb').textContent = v.carburant;
+      document.getElementById('car-puiss').textContent = v.puissance;
+      document.getElementById('car-km').textContent = v.kilometrage;
+      
+      document.getElementById('car-price').innerHTML = `${v.prix}€<span style="font-size: 1rem; font-weight:400; color: rgba(255,255,255,0.7);">/jour</span>`;
+      
+      const ul = document.getElementById('car-equipements');
+      v.equipements.forEach(eq => {
+        const li = document.createElement('li');
+        li.style.marginBottom = '0.5rem';
+        li.style.color = 'var(--gray-700)';
+        li.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: text-bottom; margin-right: 8px;"><polyline points="20 6 9 17 4 12"/></svg> ${eq}`;
+        ul.appendChild(li);
+      });
+
+      document.getElementById('btn-reserve').href = `/reservation?voiture=${encodeURIComponent(v.nom)}`;
+    })
+    .catch(err => {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('error').style.display = 'block';
+    });
+</script>
+</body>
+</html>
